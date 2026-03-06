@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para ti 🎵</title>
+    <!-- Tailwind CSS para los estilos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Iconos de Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Animación para el disco girando */
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-slow {
+            animation: spin-slow 4s linear infinite;
+        }
+        /* Efectos de pulso suave */
+        @keyframes pulse-soft {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .animate-pulse-soft {
+            animation: pulse-soft 2s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-900 via-purple-900 to-black min-h-screen flex items-center justify-center text-white font-sans selection:bg-pink-500 overflow-hidden relative">
+    
+    <!-- Efecto visual de fondo -->
+    <div class="absolute inset-0 opacity-20 pointer-events-none">
+        <div class="absolute top-10 left-10 w-32 h-32 bg-pink-500 rounded-full mix-blend-screen filter blur-3xl animate-pulse-soft"></div>
+        <div class="absolute bottom-10 right-10 w-40 h-40 bg-blue-500 rounded-full mix-blend-screen filter blur-3xl animate-pulse-soft" style="animation-delay: 1s;"></div>
+    </div>
+
+    <div class="relative z-10 w-full max-w-sm mx-4 bg-white/10 backdrop-blur-lg rounded-3xl p-8 shadow-2xl border border-white/20 text-center transition-all duration-500" id="player-card">
+        
+        <!-- Disco de vinilo decorativo -->
+        <div class="relative w-48 h-48 mx-auto mb-8 rounded-full shadow-2xl border-4 border-gray-800 bg-black flex items-center justify-center transition-all duration-700" id="vinyl">
+            <!-- Etiqueta central del vinilo -->
+            <div class="w-16 h-16 rounded-full bg-gradient-to-r from-pink-500 to-purple-500 border-2 border-gray-900 flex items-center justify-center shadow-inner">
+                <div class="w-4 h-4 rounded-full bg-gray-900"></div>
+            </div>
+            <!-- Surcos del vinilo -->
+            <div class="absolute inset-0 rounded-full border border-gray-700 opacity-30 m-2"></div>
+            <div class="absolute inset-0 rounded-full border border-gray-700 opacity-30 m-6"></div>
+            <div class="absolute inset-0 rounded-full border border-gray-700 opacity-30 m-10"></div>
+        </div>
+
+        <h1 class="text-2xl font-bold mb-2">Alguien te dedicó esto</h1>
+        <p class="text-purple-200 mb-8 text-sm" id="status-text">Toca el botón para escuchar</p>
+
+        <!-- Elemento de audio invisible -->
+        <audio id="myAudio" preload="auto">
+            <source src="./Mi Motivo by MAIck Zierra.mp3" type="audio/mpeg">
+            Tu navegador no soporta el elemento de audio.
+        </audio>
+
+        <!-- Botón de Control -->
+        <button id="playBtn" class="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white rounded-full p-5 shadow-lg shadow-pink-500/30 transform transition-transform hover:scale-110 active:scale-95 flex items-center justify-center mx-auto">
+            <i data-lucide="play" class="w-8 h-8 ml-1" id="playIcon"></i>
+        </button>
+
+        <p class="mt-6 text-xs text-white/50">Sube el volumen 🔊</p>
+    </div>
+
+    <script>
+        // Inicializar iconos
+        lucide.createIcons();
+
+        const audio = document.getElementById('myAudio');
+        const playBtn = document.getElementById('playBtn');
+        const vinyl = document.getElementById('vinyl');
+        const statusText = document.getElementById('status-text');
+        const playIcon = document.getElementById('playIcon');
+        
+        let isPlaying = false;
+        let isProcessing = false; // Bandera para evitar que clics rápidos causen el error de interrupción
+
+        playBtn.addEventListener('click', async () => {
+            if (isProcessing) return; // Si ya se está procesando una acción, ignorar el clic
+            isProcessing = true;
+
+            try {
+                if (isPlaying) {
+                    // Pausar
+                    audio.pause();
+                    isPlaying = false;
+                    vinyl.classList.remove('animate-spin-slow');
+                    statusText.innerText = "Pausado";
+                    playIcon.setAttribute('data-lucide', 'play');
+                    playIcon.classList.add('ml-1'); // Ajustar centro del ícono play
+                } else {
+                    // Reproducir
+                    await audio.play(); // Esperar a que la petición de play() termine antes de continuar
+                    isPlaying = true;
+                    vinyl.classList.add('animate-spin-slow');
+                    statusText.innerText = "Reproduciendo ahora...";
+                    playIcon.setAttribute('data-lucide', 'pause');
+                    playIcon.classList.remove('ml-1'); // Ajustar centro del ícono pausa
+                }
+                lucide.createIcons(); // Recargar el ícono actualizado
+            } catch (error) {
+                console.error("Error al reproducir:", error);
+                // Evitamos mostrar la alerta si el error es solo de interrupción (AbortError)
+                if (error.name !== 'AbortError') {
+                    alert("No se pudo reproducir. Asegúrate de que el archivo 'Mi Motivo by MAIck Zierra.mp3' esté en la misma carpeta que este archivo HTML.");
+                }
+            } finally {
+                isProcessing = false; // Permitir clics nuevamente
+            }
+        });
+
+        // Cuando la canción termine
+        audio.addEventListener('ended', () => {
+            isPlaying = false;
+            vinyl.classList.remove('animate-spin-slow');
+            statusText.innerText = "¡Canción terminada!";
+            playIcon.setAttribute('data-lucide', 'play');
+            playIcon.classList.add('ml-1');
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
